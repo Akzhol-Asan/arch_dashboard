@@ -154,6 +154,15 @@
   .opt.cur { background: #2f2f35; }
   .opt .ck { margin-left: auto; color: var(--green); font-weight: 700; }
 
+  /* финансы */
+  .fin { border: 1px solid rgba(95,208,104,.22); background: rgba(95,208,104,.06); border-radius: 14px; padding: 10px 14px 6px; margin-bottom: 14px; }
+  .fin-h { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8fcf97; margin-bottom: 4px; }
+  .fin-r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; font-size: 14px; border-top: 1px solid rgba(95,208,104,.12); }
+  .fin-r:first-of-type { border-top: none; }
+  .fin-r span { color: var(--mut); }
+  .fin-r b { font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .cwrap { margin-top: 14px; }
+
   /* комментарий */
   .cbox { background: var(--card2); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
   .cnow { font-size: 14px; color: var(--mut); margin-bottom: 10px; line-height: 1.45; }
@@ -474,6 +483,7 @@
   var LOCAL = {};        // row -> dataURL только что загруженного фото (пока Диск готовит миниатюру)
   var REASONS = ['Ждём заказчика', 'Правки заказчика', 'Ждём оплату', 'Ждём исполнителя', 'Ждём конструктора', 'Согласования', 'Другое'];
   var NOTE_GROUP = 'КОММЕНТАРИЙ ПО ПРОЕКТУ';
+  var FIN_GROUP = 'ФИНАНСЫ';
   var SAVING = {};       // row -> true, пока сохраняется комментарий
 
   // статусы из столбца «Статус срока» и их цвета
@@ -737,17 +747,19 @@
           (s === cur ? '<span class="ck">✓</span>' : '') + '</button>';
       }).join('') + '</div></div>';
 
-    html += commentBlock(p);
+    html += financeBlock(p);
 
     html += '<div class="mprog"><div class="row"><div class="pct" style="margin:0">' + p.progress + '<small>%</small></div>' +
       '<div class="row">' + (p.deadline ? '<span class="date mut" style="display:flex;gap:6px;align-items:center">' + ICON.cal + esc(p.deadline) + '</span>' : '') + daysChip(p) + '</div></div>' +
       '<div style="margin-top:10px">' + bar(p) + '</div></div>';
 
-    html += '<div class="secs">' + p.sections.filter(function (s) { return s.title !== NOTE_GROUP; }).map(function (s) {
+    html += '<div class="secs">' + p.sections.filter(function (s) { return s.title !== NOTE_GROUP && s.title !== FIN_GROUP; }).map(function (s) {
       return '<div class="sec"><h3>' + esc(s.title) + '</h3>' + s.fields.map(function (f) {
         return '<div class="f"><span>' + esc(f.label) + '</span><span>' + (f.value ? esc(f.value) : '—') + '</span></div>';
       }).join('') + '</div>';
     }).join('') + '</div>';
+
+    html += '<div class="cwrap">' + commentBlock(p) + '</div>';
 
     document.getElementById('mBody').innerHTML = html;
 
@@ -763,6 +775,17 @@
     var ta = document.getElementById('cText'), cnt = document.getElementById('cCount');
     ta.oninput = function () { cnt.textContent = ta.value.length + ' / 1000'; };
     document.getElementById('cSave').onclick = function () { saveComment(p); };
+  }
+
+  /* ---------- финансы (выплаты) — отдельный спокойно выделенный блок ---------- */
+  function financeBlock(p) {
+    var sec = p.sections.filter(function (s) { return s.title === FIN_GROUP; })[0];
+    if (!sec || !sec.fields.length) return '';
+    return '<div class="fin"><div class="fin-h"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Финансы</div>' +
+      sec.fields.map(function (f) {
+        var label = f.label.replace(/\s*\([−-]\)\s*$/, '');
+        return '<div class="fin-r"><span>' + esc(label) + '</span><b>' + (f.value && f.value !== '-' ? esc(f.value) : '—') + '</b></div>';
+      }).join('') + '</div>';
   }
 
   /* ---------- комментарий ---------- */
