@@ -1,6 +1,6 @@
 // Сервис-воркер: хранит файлы страницы, чтобы приложение быстро открывалось.
 // Данные таблицы НЕ кешируются — они всегда берутся с сервера.
-const CACHE = 'team-v1';
+const CACHE = 'team-v2';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest',
   'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
